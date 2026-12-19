@@ -26,7 +26,7 @@ dependencies = [
     # they are regular dependencies so production installs get them via uv sync.
     "faster-whisper>=1.1",
     "openai>=1.60",
-    "av>=13,<14",
+    "av>=13,<20",
 ]
 
 [dependency-groups]
