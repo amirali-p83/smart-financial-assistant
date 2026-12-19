@@ -1,0 +1,105 @@
+@import '@fontsource-variable/vazirmatn/index.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: theme('fontFamily.sans');
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface-bg text-ink-800 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+  /* Custom subtle scrollbar (mockup: 5px, slate track/thumb). */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Jalali date picker (react-multi-date-picker injects its own base <style> at
+ * runtime: white card, gregorian-looking blue accents). These rules re-skin
+ * it to the design system (emerald primary, Vazirmatn) and keep the popover
+ * sized to the field on small screens.
+ * ------------------------------------------------------------------------ */
+.rmdp-anchor .rmdp-wrapper {
+  background-color: #fff;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgb(1 135 90 / 0.25);
+  padding: 0.25rem;
+  font-family: theme('fontFamily.sans');
+  direction: rtl;
+  width: max-content;
+  max-width: calc(100vw - 2.5rem);
+}
+.rmdp-anchor .rmdp-calendar {
+  padding: 0.5rem 0.75rem 0.75rem;
+  color: #334155;
+}
+.rmdp-anchor .rmdp-header,
+.rmdp-anchor .rmdp-day,
+.rmdp-anchor .rmdp-week-day {
+  font-family: theme('fontFamily.sans');
+}
+.rmdp-anchor .rmdp-day span,
+.rmdp-anchor .rmdp-week-day {
+  font-size: 0.72rem;
+}
+.rmdp-anchor .rmdp-month-picker,
+.rmdp-anchor .rmdp-year-picker {
+  height: auto;
+}
+.rmdp-anchor .rmdp-day.rmdp-today span {
+  background-color: #00875a;
+  color: #fff;
+  box-shadow: none;
+}
+.rmdp-anchor .rmdp-day.rmdp-selected span {
+  background-color: #01583c;
+  color: #fff;
+  box-shadow: none;
+}
+.rmdp-anchor .rmdp-day:not(.rmdp-disabled):not(.rmdp-today):not(.rmdp-selected) span:hover {
+  background-color: #ecfdf5;
+}
+.rmdp-anchor .rmdp-arrow {
+  border-color: #00875a;
+}
+.rmdp-anchor .rmdp-arrow-container:hover {
+  background-color: #00875a;
+  box-shadow: none;
+}
+.rmdp-anchor .rmdp-week-day {
+  color: #01583c;
+}
+.rmdp-anchor .rmdp-day.rmdp-disabled {
+  color: #cbd5e1;
+}
+@media (max-width: 640px) {
+  .rmdp-anchor .rmdp-wrapper {
+    transform: scale(0.95);
+    transform-origin: top right;
+  }
+}

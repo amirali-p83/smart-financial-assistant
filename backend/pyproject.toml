@@ -1,0 +1,100 @@
+[project]
+name = "smart-financial-assistant-backend"
+version = "0.1.0"
+description = "Backend for the Smart Financial Assistant (دستیار مالی هوشمند)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic[email]>=2.8",
+    "pydantic-settings>=2.7",
+    "sqlalchemy>=2.0.30",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "redis>=5.0",
+    "jdatetime>=6.1.1",
+    "tzdata>=2026.5",
+    "argon2-cffi>=25.1.0",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.18",
+    "requests>=2.32",
+    # Background reminder jobs: Celery worker + beat over the same Redis
+    # (docs/adr/0008-celery-redis.md). Tasks are idempotent; at-least-once is safe.
+    "celery>=5.4",
+    # Local speech-to-text (faster-whisper) and external LLM (OpenAI-compatible
+    # chat). The app still falls back to Fake stubs in CI/dev when unset, but
+    # they are regular dependencies so production installs get them via uv sync.
+    "faster-whisper>=1.1",
+    "openai>=1.60",
+    "av>=13,<14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pip-audit>=2.7",
+    "httpx2>=2.16.0",
+    "hypothesis>=6.170.11",
+    "fakeredis>=2.40.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+markers = ["integration: needs real PostgreSQL and Redis"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF",
+    "S",    # bandit: includes S608 (SQL built from strings)
+    "DTZ",  # naive datetimes are forbidden
+    "T20",  # no print()
+    "PT",
+]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Persian text in strings/comments is intentional
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "E501", "PT018"]  # long SQL strings in tests
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "tests", "alembic"]
+
+[tool.ruff.lint.isort]
+# The repo has an `alembic/` directory (migrations); the import `alembic` is the library.
+known-third-party = ["alembic"]
+
+[[tool.mypy.overrides]]
+module = ["jdatetime", "jdatetime.*"]
+ignore_missing_imports = true  # the library ships no type information
+
+[[tool.mypy.overrides]]
+module = ["celery", "celery.*"]
+ignore_missing_imports = true  # Celery 5.x ships no inline types
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper", "faster_whisper.*"]
+ignore_missing_imports = true  # CTranslate2 wrapper: no inline types
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency markers are meant to be used as argument defaults.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", "fastapi.Path"]
